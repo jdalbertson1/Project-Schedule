@@ -73,7 +73,7 @@ erDiagram
         string created_at
     }
     recordings {
-        int id PK
+        int id PK "table name is a holdover; holds any uploaded file, not just recordings"
         int meeting_id FK "nullable, not enforced"
         string title
         string phase
@@ -126,7 +126,7 @@ A few representative flows, traced through the real code, since the schema and r
 
 **Dragging a task to reparent it:** frontend sends `(draggedId, targetId, position)` to `POST /api/tasks/:id/move` → `computeMove()` (pure function, no DB access) computes the new `wbs`/`sort`/`phase` for every affected row → server writes just those changed rows → same `syncFutureMeetingSnapshots()` + rollup-on-read cascade as above.
 
-**Uploading a recording:** frontend requests a presigned PUT URL (`POST /api/recordings/upload-url`, server never sees the file) → browser uploads the file bytes directly to the bucket → frontend calls `POST /api/recordings` with the resulting key to save metadata and mint a `share_token` → the permanent link (`GET /r/:token`) looks up the recording by token and 302-redirects to a freshly presigned, short-lived GET URL on every visit, so the link itself never expires even though each underlying signed URL does.
+**Uploading a file** (the "Files" tab — meeting recordings, Word documents, or anything else; the `recordings` table/route names predate this and now just mean "an uploaded file"): frontend requests a presigned PUT URL (`POST /api/recordings/upload-url`, server never sees the file) → browser uploads the file bytes directly to the bucket, with no type restriction → frontend calls `POST /api/recordings` with the resulting key to save metadata and mint a `share_token` → the permanent link (`GET /r/:token`) looks up the row by token and 302-redirects to a freshly presigned, short-lived GET URL on every visit, so the link itself never expires even though each underlying signed URL does.
 
 **Connector credential resolution on every outbound call** (e.g. a BigTime budget fetch): `lib/bigtime.js` calls `connectors.getConfig('bigtime')` → `lib/connectors.js` checks `connector_configs` for a stored row, decrypts any secret fields present, and for any field still missing falls back to the legacy env var → the resolved `{apiKey, firmId, projectName}` is used for that one call and not cached (a fresh `S3Client` is similarly built per-call in `lib/storage.js`, since config can now change at runtime via the Connectors UI — a cached client with stale credentials would silently keep using them until a restart).
 
@@ -159,9 +159,9 @@ Connector edits are gated by `CONNECTOR_ADMIN_PASSWORD` (a single shared passwor
 | `GET/POST /api/expenses`, `PATCH/DELETE /api/expenses/:id` | Manual expense log |
 | `GET /api/dropbox/status`, `GET /api/dropbox/chooser-config` | Dropbox status + public app key for the Chooser widget |
 | `GET/POST /api/documents`, `DELETE /api/documents/:id` | Key documents (Dropbox links) |
-| `GET /api/storage/status` | Recording storage status |
-| `GET/POST /api/recordings`, `PATCH/DELETE /api/recordings/:id`, `POST /api/recordings/upload-url` | Recording CRUD + presigned upload |
-| `GET /r/:token` | Permanent recording share link → redirects to a fresh presigned URL |
+| `GET /api/storage/status` | File storage status |
+| `GET/POST /api/recordings`, `PATCH/DELETE /api/recordings/:id`, `POST /api/recordings/upload-url` | File CRUD + presigned upload (any file type — recordings, Word docs, etc.) |
+| `GET /r/:token` | Permanent file share link → redirects to a fresh presigned URL |
 | SPA fallback (`GET /^\/(?!api\/).*/ `) | Serves `index.html` for any non-API path (client-side tab/route state) |
 
 ## Carried-forward multi-tenant design
