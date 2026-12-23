@@ -26,7 +26,7 @@
     <button class="tab" data-view="schedule" role="tab">Schedule</button>
     <button class="tab" data-view="add" role="tab">Add task</button>
     <button class="tab" data-view="meetings" role="tab">Meetings</button>
-    <button class="tab" data-view="recordings" role="tab">Recordings</button>
+    <button class="tab" data-view="recordings" role="tab">Files</button>
     <button class="tab" data-view="connectors" role="tab">Connectors</button>
     <span class="tab-link export-menu">
       <button class="tab export-toggle" id="export-toggle" aria-haspopup="true" aria-expanded="false">Export ▾</button>
@@ -245,10 +245,10 @@
   <section id="view-recordings" class="view">
     <div class="panel" id="recordings-panel">
       <div class="panel-head">
-        <h2>Meeting recordings</h2>
-        <p class="hint">A central place for recordings from discovery sessions and other calls. Each gets a permanent link under this site — attaching it to a set of meeting notes is optional.</p>
+        <h2>Files</h2>
+        <p class="hint">A central place for meeting recordings, Word documents, and other files. Each gets a permanent link under this site — attaching it to a set of meeting notes is optional.</p>
       </div>
-      <p class="empty-msg" id="recordings-unconfigured-msg" hidden>Connect bucket storage (see README) to upload and share recordings.</p>
+      <p class="empty-msg" id="recordings-unconfigured-msg" hidden>Connect bucket storage (see README) to upload and share files.</p>
 
       <form id="recording-upload-form" class="new-meeting-row rec-upload-form" hidden>
         <label>Title
@@ -264,18 +264,18 @@
           <select name="meetingId" id="rec-meeting"><option value="">— None —</option></select>
         </label>
         <label>File
-          <input type="file" id="rec-file" accept="video/*,audio/*" required>
+          <input type="file" id="rec-file" required>
         </label>
         <button type="submit" class="btn btn-primary" id="rec-upload-btn">Upload</button>
       </form>
-      <p class="hint" id="recording-queue-hint" hidden>You can keep adding recordings above — each uploads in the background and the form is ready for the next one right away.</p>
+      <p class="hint" id="recording-queue-hint" hidden>You can keep adding files above — each uploads in the background and the form is ready for the next one right away.</p>
       <div id="recording-upload-queue" class="upload-queue"></div>
 
       <table class="data-table" id="recordings-table">
         <thead><tr><th>Title</th><th>Phase</th><th>Linked meeting</th><th>Date</th><th>Size</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="empty-msg" id="recordings-empty" hidden>No recordings yet — upload one above.</p>
+      <p class="empty-msg" id="recordings-empty" hidden>No files yet — upload one above.</p>
     </div>
   </section>
 
@@ -284,7 +284,7 @@
     <div class="panel" id="connectors-panel">
       <div class="panel-head">
         <h2>Connectors</h2>
-        <p class="hint">Connect the outside tools this app can use — BigTime for the budget gauge, Dropbox for meeting exports and documents, and a storage bucket for recordings. None of these are required; each is independent, and you can connect, change, or remove any of them at any time.</p>
+        <p class="hint">Connect the outside tools this app can use — BigTime for the budget gauge, Dropbox for meeting exports and documents, and a storage bucket for recordings and other files. None of these are required; each is independent, and you can connect, change, or remove any of them at any time.</p>
       </div>
 
       <div id="connectors-locked">
@@ -349,10 +349,10 @@
         <!-- Storage (R2/S3) -->
         <div class="connector-card">
           <div class="connector-card-head">
-            <h3>Recording storage</h3>
+            <h3>File storage</h3>
             <span class="status-chip" id="connector-status-storage">—</span>
           </div>
-          <p class="hint">An S3-compatible bucket (Cloudflare R2 recommended) where meeting recordings are stored.</p>
+          <p class="hint">An S3-compatible bucket (Cloudflare R2 recommended) where meeting recordings, Word documents, and other uploaded files are stored.</p>
           <p class="hint connector-howto">Where to find these: in Cloudflare, go to <strong>R2 Object Storage → Manage R2 API Tokens → Create API Token</strong> (Object Read &amp; Write) for your Access Key ID and Secret Access Key; the Endpoint is shown on your R2 bucket's page.</p>
           <form class="connector-form" data-connector="storage">
             <label>Endpoint

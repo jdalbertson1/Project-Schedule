@@ -1082,7 +1082,7 @@ app.delete('/api/documents/:id', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// ---- Meeting recordings (stored in an S3-compatible bucket — see lib/storage.js) ----
+// ---- Files: meeting recordings, Word documents, or any other upload (stored in an S3-compatible bucket — see lib/storage.js) ----
 app.get('/api/storage/status', async (req, res, next) => {
   try {
     const status = await connectors.getStatus('storage');

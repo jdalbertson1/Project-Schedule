@@ -421,7 +421,7 @@ const ICON_DELETE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 function recordingRowHtml(r) {
   return `
     <tr data-id="${r.id}">
-      <td><a class="rec-title-link" href="/r/${esc(r.share_token)}" target="_blank" rel="noopener" title="Open recording">${esc(r.title)}</a></td>
+      <td><a class="rec-title-link" href="/r/${esc(r.share_token)}" target="_blank" rel="noopener" title="Open file">${esc(r.title)}</a></td>
       <td>${esc(r.phase || '—')}</td>
       <td>${r.meeting_title ? `<a href="#" class="rec-meeting-link" data-meeting-id="${r.meeting_id}">${esc(r.meeting_title)}</a>` : '—'}</td>
       <td class="mono">${fmtDate(r.recorded_date)}</td>
@@ -429,7 +429,7 @@ function recordingRowHtml(r) {
       <td class="actions-cell"><div class="row-actions">
         <button class="icon-btn" data-act="edit-recording" aria-label="Edit details" title="Edit details">${ICON_EDIT}</button>
         <button class="icon-btn" data-act="copy-link" data-token="${esc(r.share_token)}" aria-label="Copy share link" title="Copy share link">${ICON_LINK}</button>
-        <button class="icon-btn icon-btn-danger" data-act="delete-recording" aria-label="Delete recording" title="Delete recording">${ICON_DELETE}</button>
+        <button class="icon-btn icon-btn-danger" data-act="delete-recording" aria-label="Delete file" title="Delete file">${ICON_DELETE}</button>
       </div></td>
     </tr>`;
 }
@@ -492,7 +492,7 @@ $('#recordings-table').addEventListener('click', async e => {
           meetingId: val('meetingId') || null, recordedDate: val('recordedDate') || null,
         }),
       });
-      toast('Recording updated');
+      toast('File updated');
       await renderRecordings();
     } catch (err) { toast(err.message); }
     return;
@@ -501,10 +501,10 @@ $('#recordings-table').addEventListener('click', async e => {
   const delBtn = e.target.closest('[data-act="delete-recording"]');
   if (delBtn) {
     const tr = delBtn.closest('tr[data-id]');
-    if (!confirm('Delete this recording? This removes the file from storage permanently.')) return;
+    if (!confirm('Delete this file? This removes it from storage permanently.')) return;
     try {
       await api(`/api/recordings/${tr.dataset.id}`, { method: 'DELETE' });
-      toast('Recording deleted');
+      toast('File deleted');
       await renderRecordings();
     } catch (err) { toast(err.message); }
   }
